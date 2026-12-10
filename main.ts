@@ -9,10 +9,14 @@ if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
+if (!story || story.includes("\n") || story.includes("\r")) {
+  throw new Error("story must be a non-empty single line");
+}
 mkdirSync(outDir, { recursive: true });
 
 // Guard against a truncated write: the file must hold exactly the story.
-const outPath = join(outDir, "entry.txt");
+const OUTPUT_FILENAME = "entry.txt";
+const outPath = join(outDir, OUTPUT_FILENAME);
 writeFileSync(outPath, story, "utf8");
 chmodSync(outPath, 0o644);
 const written = readFileSync(outPath, "utf8");
