@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { mkdirSync, writeFileSync, chmodSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const story =
@@ -11,9 +11,14 @@ if (!outDir) {
 
 mkdirSync(outDir, { recursive: true });
 
+// Guard against a truncated write: the file must hold exactly the story.
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, story, "utf8");
 chmodSync(outPath, 0o644);
+const written = readFileSync(outPath, "utf8");
+if (written !== story) {
+  throw new Error("entry.txt does not match the story");
+}
 
 try {
   chmodSync(outDir, 0o755);
